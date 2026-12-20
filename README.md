@@ -26,6 +26,8 @@ The project runs directly in a browser and does not require a frontend framework
 |   |-- chart.js
 |   |-- translations.js
 |   `-- validation.js
+|-- tests/
+|   `-- calculator.test.mjs
 |-- index.html
 |-- .gitignore
 `-- README.md
@@ -40,6 +42,14 @@ python -m http.server 8000
 ```
 
 Then open <http://localhost:8000> in your browser. Serving the files locally allows the browser to load the JavaScript ES module.
+
+## Run unit tests
+
+Run the calculator unit tests with Node.js's built-in test runner:
+
+```bash
+node --test
+```
 
 ## GitHub repository
 

@@ -87,3 +87,11 @@ export function calculateFunnel({
 
   return { customers, leads, prospects };
 }
+
+export function calculateFunnelPercentages({ customers, leads, prospects }) {
+  return {
+    prospects: 100,
+    leads: prospects > 0 ? (leads / prospects) * 100 : 0,
+    customers: prospects > 0 ? (customers / prospects) * 100 : 0
+  };
+}
