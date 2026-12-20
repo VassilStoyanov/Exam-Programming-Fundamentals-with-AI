@@ -5,6 +5,7 @@ import {
   updateCampaignChart,
   validateCampaignDates
 } from "./chart.js";
+import { getLocale, translate, translations } from "./translations.js";
 import { validateInputs } from "./validation.js";
 
 const revenueInput = document.getElementById("total-revenue");
@@ -13,6 +14,7 @@ const leadResponseRateInput = document.getElementById("lead-response-rate");
 const prospectResponseRateInput = document.getElementById("prospect-response-rate");
 const campaignStartInput = document.getElementById("campaign-start");
 const campaignEndInput = document.getElementById("campaign-end");
+const languageInput = document.getElementById("language");
 const currencyInput = document.getElementById("currency");
 const settingsForm = document.querySelector(".settings-form");
 const calculatorError = document.getElementById("calculator-error");
@@ -24,29 +26,34 @@ const totalRevenuePreview = document.getElementById("total-revenue-preview");
 const averageOrderValuePreview = document.getElementById(
   "average-order-value-preview"
 );
-const numberFormatter = new Intl.NumberFormat("en-US", {
+let language = translations[languageInput.value] ? languageInput.value : "en";
+let numberFormatter = new Intl.NumberFormat(getLocale(language), {
   maximumFractionDigits: 0
 });
-const percentageFormatter = new Intl.NumberFormat("en-US", {
+let percentageFormatter = new Intl.NumberFormat(getLocale(language), {
   style: "percent",
   maximumFractionDigits: 1
 });
-const currencyFormatters = new Map(
-  ["USD", "EUR", "BGN"].map((currency) => [
-    currency,
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency
-    })
-  ])
-);
-const campaignChart = createCampaignChart(chartCanvas);
+
+function createCurrencyFormatters(locale) {
+  return new Map(
+    ["USD", "EUR", "BGN"].map((currency) => [
+      currency,
+      new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency
+      })
+    ])
+  );
+}
+
+let currencyFormatters = createCurrencyFormatters(getLocale(language));
+const campaignChart = createCampaignChart(chartCanvas, language);
 
 if (!campaignChart) {
   chartContainer.hidden = true;
   chartFallback.hidden = false;
-  chartFallback.textContent =
-    "The monthly chart could not load because Chart.js is unavailable. Check your internet connection and reload the page; the calculator remains available.";
+  chartFallback.textContent = translate(language, "chartCdnUnavailable");
 }
 
 const validationElements = {
@@ -134,9 +141,11 @@ function updateResponseSliderDisplays() {
     const max = Number(input.max);
     const value = Number(input.value);
     const progress = max > min ? ((value - min) / (max - min)) * 100 : 0;
+    const formattedValue = percentageFormatter.format(value / 100);
 
-    output.value = `${value}%`;
-    output.textContent = `${value}%`;
+    output.value = formattedValue;
+    output.textContent = formattedValue;
+    input.setAttribute("aria-valuetext", formattedValue);
     input.style.setProperty("--range-progress", `${progress}%`);
   });
 }
@@ -174,16 +183,27 @@ function updateStatistics(funnel) {
 
     elements.value.textContent = numberFormatter.format(count);
     elements.percentage.textContent = formattedPercentage;
+    elements.progress.setAttribute(
+      "aria-label",
+      translate(language, `progress${name[0].toUpperCase()}${name.slice(1)}`)
+    );
     updateProgressBar(elements.progress, percentage);
   });
 }
 
 function clearDashboard() {
-  Object.values(statisticElements).forEach((elements) => {
+  Object.entries(statisticElements).forEach(([name, elements]) => {
     elements.value.textContent = "—";
     elements.percentage.textContent = "—";
+    elements.progress.setAttribute(
+      "aria-label",
+      translate(language, `progress${name[0].toUpperCase()}${name.slice(1)}`)
+    );
     elements.progress.setAttribute("aria-valuenow", "0");
-    elements.progress.setAttribute("aria-valuetext", "Unavailable");
+    elements.progress.setAttribute(
+      "aria-valuetext",
+      translate(language, "unavailable")
+    );
     elements.progress
       .querySelector(".stat-progress-fill")
       .style.setProperty("--progress-value", "0%");
@@ -191,34 +211,37 @@ function clearDashboard() {
 }
 
 function clearMonthlyForecast(message) {
-  updateCampaignChart(campaignChart, []);
+  updateCampaignChart(campaignChart, [], language);
   chartStatus.textContent = message;
   chartCanvas.setAttribute("aria-label", message);
 }
 
 function updateMonthlyForecast(funnel, dateValidation) {
   if (!dateValidation.isValid) {
-    clearMonthlyForecast(
-      "Choose valid campaign start and end dates to view monthly projections."
-    );
+    clearMonthlyForecast(translate(language, "chartInvalidDates"));
     return;
   }
 
   const forecast = calculateMonthlyForecast(
     campaignStartInput.value,
     campaignEndInput.value,
-    funnel
+    funnel,
+    language
   );
 
-  updateCampaignChart(campaignChart, forecast);
+  updateCampaignChart(campaignChart, forecast, language);
   chartStatus.textContent = campaignChart
     ? ""
-    : "Monthly projections are calculated, but the chart library is unavailable.";
+    : translate(language, "chartUnavailable");
   chartCanvas.setAttribute(
     "aria-label",
-    `Monthly cumulative projections from ${forecast[0].label} to ${
-      forecast[forecast.length - 1].label
-    }. Final totals: ${numberFormatter.format(funnel.customers)} customers, ${numberFormatter.format(funnel.leads)} leads, and ${numberFormatter.format(funnel.prospects)} prospects.`
+    translate(language, "chartForecastAccessible", {
+      start: forecast[0].label,
+      end: forecast[forecast.length - 1].label,
+      customers: numberFormatter.format(funnel.customers),
+      leads: numberFormatter.format(funnel.leads),
+      prospects: numberFormatter.format(funnel.prospects)
+    })
   );
 }
 
@@ -226,15 +249,19 @@ function updateCalculator() {
   updateResponseSliderDisplays();
   updateCurrencyPreviews();
 
-  const validation = validateInputs({
-    revenue: revenueInput.value,
-    averageOrderValue: averageOrderValueInput.value,
-    leadResponseRate: leadResponseRateInput.value,
-    prospectResponseRate: prospectResponseRateInput.value
-  });
+  const validation = validateInputs(
+    {
+      revenue: revenueInput.value,
+      averageOrderValue: averageOrderValueInput.value,
+      leadResponseRate: leadResponseRateInput.value,
+      prospectResponseRate: prospectResponseRateInput.value
+    },
+    language
+  );
   const dateValidation = validateCampaignDates(
     campaignStartInput.value,
-    campaignEndInput.value
+    campaignEndInput.value,
+    language
   );
 
   updateValidationMessages(validationElements, validation.errors);
@@ -244,9 +271,7 @@ function updateCalculator() {
 
   if (!validation.isValid) {
     clearDashboard();
-    clearMonthlyForecast(
-      "Enter valid revenue and response values to view monthly projections."
-    );
+    clearMonthlyForecast(translate(language, "chartInvalidInputs"));
     return;
   }
 
@@ -259,18 +284,60 @@ function updateCalculator() {
       throw error;
     }
 
-    calculatorError.textContent =
-      "The required funnel is too large to represent safely. Reduce the revenue target or adjust the response rates.";
+    calculatorError.textContent = translate(language, "calculatorTooLarge");
     calculatorError.hidden = false;
     clearDashboard();
-    clearMonthlyForecast(
-      "Monthly projections are unavailable until the calculator values are within range."
-    );
+    clearMonthlyForecast(translate(language, "chartRangeUnavailable"));
     return;
   }
 
   updateStatistics(funnel);
   updateMonthlyForecast(funnel, dateValidation);
+}
+
+export function setLanguage(nextLanguage) {
+  language = Object.prototype.hasOwnProperty.call(translations, nextLanguage)
+    ? nextLanguage
+    : "en";
+
+  document.documentElement.lang = language;
+  document.title = translate(language, "documentTitle");
+  document.querySelector('meta[name="description"]').content = translate(
+    language,
+    "metaDescription"
+  );
+  languageInput.value = language;
+  numberFormatter = new Intl.NumberFormat(getLocale(language), {
+    maximumFractionDigits: 0
+  });
+  percentageFormatter = new Intl.NumberFormat(getLocale(language), {
+    style: "percent",
+    maximumFractionDigits: 1
+  });
+  currencyFormatters = createCurrencyFormatters(getLocale(language));
+
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    element.textContent = translate(language, element.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
+    element.setAttribute(
+      "aria-label",
+      translate(language, element.dataset.i18nAriaLabel)
+    );
+  });
+  document.querySelectorAll("[data-i18n-content]").forEach((element) => {
+    element.content = translate(language, element.dataset.i18nContent);
+  });
+
+  chartCanvas.textContent = translate(language, "chartCanvasFallback");
+  if (!campaignChart && !chartFallback.hidden) {
+    chartFallback.textContent = translate(language, "chartCdnUnavailable");
+  }
+  document.querySelectorAll("[data-range-scale]").forEach((element) => {
+    const value = element.dataset.rangeScale === "min" ? 0 : 100;
+    element.textContent = percentageFormatter.format(value / 100);
+  });
+  updateCalculator();
 }
 
 [
@@ -281,7 +348,8 @@ function updateCalculator() {
   ...responseSliderBindings.map(({ input }) => input)
 ].forEach((input) => input.addEventListener("input", updateCalculator));
 
+languageInput.addEventListener("change", () => setLanguage(languageInput.value));
 currencyInput.addEventListener("change", updateCurrencyPreviews);
 settingsForm.addEventListener("submit", (event) => event.preventDefault());
 
-updateCalculator();
+setLanguage(language);

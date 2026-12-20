@@ -6,14 +6,15 @@
     <meta
       name="description"
       content="Plan your campaign and explore a sample lead generation forecast with LeadPredictor."
+      data-i18n-content="metaDescription"
     >
-    <title>LeadPredictor</title>
+    <title data-i18n="documentTitle">LeadPredictor</title>
     <link rel="stylesheet" href="./css/style.css">
   </head>
   <body>
     <div class="app-shell">
-      <aside class="sidebar" aria-label="Campaign settings">
-        <a class="brand" href="./" aria-label="LeadPredictor home">
+      <aside class="sidebar" aria-label="Campaign settings" data-i18n-aria-label="sidebarLabel">
+        <a class="brand" href="./" aria-label="LeadPredictor home" data-i18n-aria-label="homeLabel">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" focusable="false">
               <path d="M7 23.5h18M9 20V14m7 6V9m7 11v-8" />
@@ -23,33 +24,33 @@
           <span class="brand-name">Lead<span>Predictor</span></span>
         </a>
 
-        <form class="settings-form" aria-label="Campaign settings form">
+        <form class="settings-form" aria-label="Campaign settings form" data-i18n-aria-label="settingsFormLabel">
           <fieldset class="settings-group">
-            <legend>Campaign setup</legend>
+            <legend data-i18n="campaignSetup">Campaign setup</legend>
 
             <div class="form-field">
-              <label for="language">Language</label>
+              <label for="language" data-i18n="languageLabel">Language</label>
               <select id="language" name="language">
-                <option value="en" selected>English</option>
-                <option value="bg">Bulgarian</option>
+                <option value="en" selected data-i18n="languageEnglish">English</option>
+                <option value="bg" data-i18n="languageBulgarian">Bulgarian</option>
               </select>
             </div>
 
             <div class="form-field">
-              <label for="currency">Currency</label>
+              <label for="currency" data-i18n="currencyLabel">Currency</label>
               <select id="currency" name="currency">
-                <option value="USD" selected>USD — US Dollar</option>
-                <option value="EUR">EUR — Euro</option>
-                <option value="BGN">BGN — Bulgarian Lev</option>
+                <option value="USD" selected data-i18n="currencyUSD">USD — US Dollar</option>
+                <option value="EUR" data-i18n="currencyEUR">EUR — Euro</option>
+                <option value="BGN" data-i18n="currencyBGN">BGN — Bulgarian Lev</option>
               </select>
             </div>
           </fieldset>
 
           <fieldset class="settings-group">
-            <legend>Campaign period</legend>
+            <legend data-i18n="campaignPeriod">Campaign period</legend>
 
             <div class="form-field">
-              <label for="campaign-start">Campaign start</label>
+              <label for="campaign-start" data-i18n="campaignStart">Campaign start</label>
               <input
                 id="campaign-start"
                 name="campaign-start"
@@ -62,7 +63,7 @@
             </div>
 
             <div class="form-field">
-              <label for="campaign-end">Campaign end</label>
+              <label for="campaign-end" data-i18n="campaignEnd">Campaign end</label>
               <input
                 id="campaign-end"
                 name="campaign-end"
@@ -76,10 +77,10 @@
           </fieldset>
 
           <fieldset class="settings-group">
-            <legend>Revenue targets</legend>
+            <legend data-i18n="revenueTargets">Revenue targets</legend>
 
             <div class="form-field">
-              <label for="total-revenue">Total revenue</label>
+              <label for="total-revenue" data-i18n="totalRevenue">Total revenue</label>
               <input
                 id="total-revenue"
                 name="total-revenue"
@@ -100,7 +101,7 @@
             </div>
 
             <div class="form-field">
-              <label for="average-order-value">Average order value</label>
+              <label for="average-order-value" data-i18n="averageOrderValue">Average order value</label>
               <input
                 id="average-order-value"
                 name="average-order-value"
@@ -124,32 +125,32 @@
 
         <p class="sidebar-note">
           <span class="status-dot" aria-hidden="true"></span>
-          Planning workspace
+          <span data-i18n="workspace">Planning workspace</span>
         </p>
       </aside>
 
       <main class="dashboard-main">
         <header class="page-heading">
           <div>
-            <p class="eyebrow">Campaign overview</p>
-            <h1>Campaign Forecast</h1>
-            <p class="page-description">
+            <p class="eyebrow" data-i18n="campaignOverview">Campaign overview</p>
+            <h1 data-i18n="campaignForecast">Campaign Forecast</h1>
+            <p class="page-description" data-i18n="pageDescription">
               See how prospects move through your campaign toward a revenue goal.
             </p>
           </div>
           <span class="preview-badge">
             <span aria-hidden="true"></span>
-            Live estimate
+            <span data-i18n="liveEstimate">Live estimate</span>
           </span>
         </header>
 
         <section class="panel forecast-panel" aria-labelledby="forecast-chart-title">
           <div class="panel-heading">
             <div>
-              <h2 id="forecast-chart-title">Projected campaign results</h2>
-              <p>Required volume by funnel stage</p>
+              <h2 id="forecast-chart-title" data-i18n="projectedCampaignResults">Projected campaign results</h2>
+              <p data-i18n="requiredVolumeByStage">Required volume by funnel stage</p>
             </div>
-            <span class="chart-period">Campaign funnel</span>
+            <span class="chart-period" data-i18n="campaignFunnel">Campaign funnel</span>
           </div>
 
           <p class="calculator-error" id="calculator-error" role="alert" hidden></p>
@@ -159,6 +160,7 @@
               id="campaign-chart"
               role="img"
               aria-label="Grouped horizontal bar chart showing monthly Customers, Leads, and Prospects."
+              data-i18n-aria-label="chartAlt"
             >
               Your browser does not support the campaign chart.
             </canvas>
@@ -166,7 +168,7 @@
           <p class="chart-fallback" id="chart-fallback" role="status" hidden></p>
           <p class="chart-status" id="chart-status" role="status" aria-live="polite"></p>
 
-          <p class="chart-caption">
+          <p class="chart-caption" data-i18n="chartCaption">
             Illustrative forecast assumes uniform progress; it is not a statistically validated prediction model.
           </p>
         </section>
@@ -174,8 +176,8 @@
         <section class="panel response-panel" aria-labelledby="response-title">
           <div class="panel-heading">
             <div>
-              <h2 id="response-title">Response rates</h2>
-              <p>Adjust the sample rates for your campaign</p>
+              <h2 id="response-title" data-i18n="responseRates">Response rates</h2>
+              <p data-i18n="adjustSampleRates">Adjust the sample rates for your campaign</p>
             </div>
             <span class="tune-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false">
@@ -189,7 +191,7 @@
           <div class="slider-grid">
             <div class="slider-control">
               <div class="slider-heading">
-                <label for="lead-response-rate">Lead Response Rate</label>
+                <label for="lead-response-rate" data-i18n="leadResponseRate">Lead Response Rate</label>
                 <output id="lead-response-value" for="lead-response-rate" aria-live="polite">40%</output>
               </div>
               <input
@@ -205,14 +207,14 @@
               >
               <p class="field-error" id="lead-response-error" aria-live="polite"></p>
               <div class="range-scale" aria-hidden="true">
-                <span>0%</span>
-                <span>100%</span>
+                <span data-range-scale="min">0%</span>
+                <span data-range-scale="max">100%</span>
               </div>
             </div>
 
             <div class="slider-control">
               <div class="slider-heading">
-                <label for="prospect-response-rate">Prospect Response Rate</label>
+                <label for="prospect-response-rate" data-i18n="prospectResponseRate">Prospect Response Rate</label>
                 <output id="prospect-response-value" for="prospect-response-rate" aria-live="polite">20%</output>
               </div>
               <input
@@ -228,8 +230,8 @@
               >
               <p class="field-error" id="prospect-response-error" aria-live="polite"></p>
               <div class="range-scale" aria-hidden="true">
-                <span>0%</span>
-                <span>100%</span>
+                <span data-range-scale="min">0%</span>
+                <span data-range-scale="max">100%</span>
               </div>
             </div>
           </div>
@@ -239,13 +241,13 @@
       <aside class="statistics-panel" aria-labelledby="statistics-title">
         <div class="statistics-heading">
           <div>
-            <p class="eyebrow">At a glance</p>
-            <h2 id="statistics-title">Statistics</h2>
+            <p class="eyebrow" data-i18n="statisticsAtAGlance">At a glance</p>
+            <h2 id="statistics-title" data-i18n="statistics">Statistics</h2>
           </div>
           <span class="statistics-menu" aria-hidden="true">•••</span>
         </div>
 
-        <div class="stat-card-list">
+        <div class="stat-card-list" aria-live="polite" aria-atomic="false">
           <article class="stat-card stat-card--prospects">
             <div class="stat-card-top">
               <span class="stat-icon" aria-hidden="true">
@@ -256,13 +258,14 @@
               </span>
               <span class="stat-percentage" data-stat-percentage="prospects">100%</span>
             </div>
-            <p class="stat-label">Prospects</p>
+            <p class="stat-label" data-i18n="prospects">Prospects</p>
             <p class="stat-value" data-stat-value="prospects">125</p>
             <div
               class="stat-progress"
               data-stat-progress="prospects"
               role="progressbar"
               aria-label="Prospects as a share of the funnel"
+              data-i18n-aria-label="progressProspects"
               aria-valuemin="0"
               aria-valuemax="100"
               aria-valuenow="100"
@@ -282,13 +285,14 @@
               </span>
               <span class="stat-percentage" data-stat-percentage="leads">20%</span>
             </div>
-            <p class="stat-label">Leads</p>
+            <p class="stat-label" data-i18n="leads">Leads</p>
             <p class="stat-value" data-stat-value="leads">25</p>
             <div
               class="stat-progress"
               data-stat-progress="leads"
               role="progressbar"
               aria-label="Leads as a share of the funnel"
+              data-i18n-aria-label="progressLeads"
               aria-valuemin="0"
               aria-valuemax="100"
               aria-valuenow="20"
@@ -308,13 +312,14 @@
               </span>
               <span class="stat-percentage" data-stat-percentage="customers">8%</span>
             </div>
-            <p class="stat-label">Customers</p>
+            <p class="stat-label" data-i18n="customers">Customers</p>
             <p class="stat-value" data-stat-value="customers">10</p>
             <div
               class="stat-progress"
               data-stat-progress="customers"
               role="progressbar"
               aria-label="Customers as a share of the funnel"
+              data-i18n-aria-label="progressCustomers"
               aria-valuemin="0"
               aria-valuemax="100"
               aria-valuenow="8"
@@ -325,12 +330,12 @@
           </article>
         </div>
 
-        <p class="statistics-note">Example values for campaign planning</p>
+        <p class="statistics-note" data-i18n="exampleValues">Example values for campaign planning</p>
       </aside>
 
       <footer class="app-footer">
-        <span><strong>LeadPredictor</strong> <span class="footer-divider">|</span> Smart Campaign Planning</span>
-        <span class="footer-status"><span aria-hidden="true"></span> Live calculator</span>
+        <span><strong>LeadPredictor</strong> <span class="footer-divider">|</span> <span data-i18n="footerTagline">Smart Campaign Planning</span></span>
+        <span class="footer-status"><span aria-hidden="true"></span> <span data-i18n="liveCalculator">Live calculator</span></span>
       </footer>
     </div>
 
