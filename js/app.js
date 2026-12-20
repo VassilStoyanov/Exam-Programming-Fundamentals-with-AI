@@ -1,14 +1,25 @@
 import { calculateFunnel } from "./calculator.js";
+import {
+  calculateMonthlyForecast,
+  createCampaignChart,
+  updateCampaignChart,
+  validateCampaignDates
+} from "./chart.js";
 import { validateInputs } from "./validation.js";
 
 const revenueInput = document.getElementById("total-revenue");
 const averageOrderValueInput = document.getElementById("average-order-value");
 const leadResponseRateInput = document.getElementById("lead-response-rate");
 const prospectResponseRateInput = document.getElementById("prospect-response-rate");
+const campaignStartInput = document.getElementById("campaign-start");
+const campaignEndInput = document.getElementById("campaign-end");
 const currencyInput = document.getElementById("currency");
 const settingsForm = document.querySelector(".settings-form");
 const calculatorError = document.getElementById("calculator-error");
-const forecastChart = document.querySelector(".forecast-chart");
+const chartCanvas = document.getElementById("campaign-chart");
+const chartContainer = document.getElementById("chart-container");
+const chartFallback = document.getElementById("chart-fallback");
+const chartStatus = document.getElementById("chart-status");
 const totalRevenuePreview = document.getElementById("total-revenue-preview");
 const averageOrderValuePreview = document.getElementById(
   "average-order-value-preview"
@@ -29,6 +40,14 @@ const currencyFormatters = new Map(
     })
   ])
 );
+const campaignChart = createCampaignChart(chartCanvas);
+
+if (!campaignChart) {
+  chartContainer.hidden = true;
+  chartFallback.hidden = false;
+  chartFallback.textContent =
+    "The monthly chart could not load because Chart.js is unavailable. Check your internet connection and reload the page; the calculator remains available.";
+}
 
 const validationElements = {
   revenue: {
@@ -46,6 +65,17 @@ const validationElements = {
   prospectResponseRate: {
     input: prospectResponseRateInput,
     message: document.getElementById("prospect-response-error")
+  }
+};
+
+const dateValidationElements = {
+  startDate: {
+    input: campaignStartInput,
+    message: document.getElementById("campaign-start-error")
+  },
+  endDate: {
+    input: campaignEndInput,
+    message: document.getElementById("campaign-end-error")
   }
 };
 
@@ -76,13 +106,6 @@ const statisticElements = {
     percentage: document.querySelector('[data-stat-percentage="customers"]'),
     progress: document.querySelector('[data-stat-progress="customers"]')
   }
-};
-
-const chartScaleElements = {
-  start: document.querySelector('[data-chart-scale="start"]'),
-  first: document.querySelector('[data-chart-scale="first"]'),
-  second: document.querySelector('[data-chart-scale="second"]'),
-  end: document.querySelector('[data-chart-scale="end"]')
 };
 
 function updateCurrencyPreviews() {
@@ -118,11 +141,11 @@ function updateResponseSliderDisplays() {
   });
 }
 
-function updateValidationMessages(errors) {
-  Object.entries(validationElements).forEach(([name, elements]) => {
+function updateValidationMessages(elements, errors) {
+  Object.entries(elements).forEach(([name, field]) => {
     const message = errors[name] || "";
-    elements.input.setAttribute("aria-invalid", String(Boolean(message)));
-    elements.message.textContent = message;
+    field.input.setAttribute("aria-invalid", String(Boolean(message)));
+    field.message.textContent = message;
   });
 }
 
@@ -155,36 +178,6 @@ function updateStatistics(funnel) {
   });
 }
 
-function updateForecastChart(funnel) {
-  const chartShares = {
-    prospects: funnel.prospects > 0 ? 100 : 0,
-    leads: funnel.prospects > 0 ? (funnel.leads / funnel.prospects) * 100 : 0,
-    customers:
-      funnel.prospects > 0 ? (funnel.customers / funnel.prospects) * 100 : 0
-  };
-
-  Object.entries(funnel).forEach(([name, count]) => {
-    document.querySelector(`[data-chart-value="${name}"]`).textContent =
-      numberFormatter.format(count);
-    document
-      .querySelector(`[data-chart-bar="${name}"]`)
-      .style.setProperty("--bar-width", `${chartShares[name]}%`);
-  });
-
-  chartScaleElements.start.textContent = "0";
-  chartScaleElements.first.textContent = numberFormatter.format(
-    Math.round(funnel.prospects * 0.32)
-  );
-  chartScaleElements.second.textContent = numberFormatter.format(
-    Math.round(funnel.prospects * 0.64)
-  );
-  chartScaleElements.end.textContent = numberFormatter.format(funnel.prospects);
-  forecastChart.setAttribute(
-    "aria-label",
-    `Campaign funnel forecast: ${numberFormatter.format(funnel.prospects)} prospects, ${numberFormatter.format(funnel.leads)} leads, and ${numberFormatter.format(funnel.customers)} customers.`
-  );
-}
-
 function clearDashboard() {
   Object.values(statisticElements).forEach((elements) => {
     elements.value.textContent = "—";
@@ -195,20 +188,37 @@ function clearDashboard() {
       .querySelector(".stat-progress-fill")
       .style.setProperty("--progress-value", "0%");
   });
+}
 
-  ["prospects", "leads", "customers"].forEach((name) => {
-    document.querySelector(`[data-chart-value="${name}"]`).textContent = "—";
-    document
-      .querySelector(`[data-chart-bar="${name}"]`)
-      .style.setProperty("--bar-width", "0%");
-  });
+function clearMonthlyForecast(message) {
+  updateCampaignChart(campaignChart, []);
+  chartStatus.textContent = message;
+  chartCanvas.setAttribute("aria-label", message);
+}
 
-  Object.values(chartScaleElements).forEach((element) => {
-    element.textContent = "—";
-  });
-  forecastChart.setAttribute(
+function updateMonthlyForecast(funnel, dateValidation) {
+  if (!dateValidation.isValid) {
+    clearMonthlyForecast(
+      "Choose valid campaign start and end dates to view monthly projections."
+    );
+    return;
+  }
+
+  const forecast = calculateMonthlyForecast(
+    campaignStartInput.value,
+    campaignEndInput.value,
+    funnel
+  );
+
+  updateCampaignChart(campaignChart, forecast);
+  chartStatus.textContent = campaignChart
+    ? ""
+    : "Monthly projections are calculated, but the chart library is unavailable.";
+  chartCanvas.setAttribute(
     "aria-label",
-    "Campaign forecast unavailable because one or more inputs need attention."
+    `Monthly cumulative projections from ${forecast[0].label} to ${
+      forecast[forecast.length - 1].label
+    }. Final totals: ${numberFormatter.format(funnel.customers)} customers, ${numberFormatter.format(funnel.leads)} leads, and ${numberFormatter.format(funnel.prospects)} prospects.`
   );
 }
 
@@ -222,13 +232,21 @@ function updateCalculator() {
     leadResponseRate: leadResponseRateInput.value,
     prospectResponseRate: prospectResponseRateInput.value
   });
+  const dateValidation = validateCampaignDates(
+    campaignStartInput.value,
+    campaignEndInput.value
+  );
 
-  updateValidationMessages(validation.errors);
+  updateValidationMessages(validationElements, validation.errors);
+  updateValidationMessages(dateValidationElements, dateValidation.errors);
   calculatorError.hidden = true;
   calculatorError.textContent = "";
 
   if (!validation.isValid) {
     clearDashboard();
+    clearMonthlyForecast(
+      "Enter valid revenue and response values to view monthly projections."
+    );
     return;
   }
 
@@ -245,15 +263,23 @@ function updateCalculator() {
       "The required funnel is too large to represent safely. Reduce the revenue target or adjust the response rates.";
     calculatorError.hidden = false;
     clearDashboard();
+    clearMonthlyForecast(
+      "Monthly projections are unavailable until the calculator values are within range."
+    );
     return;
   }
 
   updateStatistics(funnel);
-  updateForecastChart(funnel);
+  updateMonthlyForecast(funnel, dateValidation);
 }
 
-[revenueInput, averageOrderValueInput, ...responseSliderBindings.map(({ input }) => input)]
-  .forEach((input) => input.addEventListener("input", updateCalculator));
+[
+  revenueInput,
+  averageOrderValueInput,
+  campaignStartInput,
+  campaignEndInput,
+  ...responseSliderBindings.map(({ input }) => input)
+].forEach((input) => input.addEventListener("input", updateCalculator));
 
 currencyInput.addEventListener("change", updateCurrencyPreviews);
 settingsForm.addEventListener("submit", (event) => event.preventDefault());
