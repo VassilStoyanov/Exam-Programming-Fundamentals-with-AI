@@ -48,12 +48,18 @@ test("different values calculate the expected funnel", () => {
 test("zero revenue safely produces zero required people", () => {
   const inputs = validInputs({ revenue: 0 });
   const validation = validateInputs(inputs);
+  const funnel = calculateFunnel(validation.values);
 
   assert.equal(validation.isValid, true);
-  assert.deepEqual(calculateFunnel(validation.values), {
+  assert.deepEqual(funnel, {
     customers: 0,
     leads: 0,
     prospects: 0
+  });
+  assert.deepEqual(calculateFunnelPercentages(funnel), {
+    prospects: 100,
+    leads: 0,
+    customers: 0
   });
 });
 
