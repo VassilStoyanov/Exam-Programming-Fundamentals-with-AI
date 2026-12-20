@@ -1,0 +1,74 @@
+:root {
+  color-scheme: dark;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #10151f;
+  color: #f3f6fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  min-width: 320px;
+  min-height: 100vh;
+  flex-direction: column;
+  margin: 0;
+  background: radial-gradient(ellipse at top, #1b2940 0%, #10151f 58%);
+}
+
+.site-header {
+  padding: 4rem 1.5rem 2rem;
+  text-align: center;
+}
+
+.site-header h1 {
+  margin: 0;
+  color: #76e3c2;
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  letter-spacing: -0.04em;
+}
+
+.site-header p {
+  margin: 0.75rem 0 0;
+  color: #b6c3d6;
+  font-size: clamp(1rem, 3vw, 1.25rem);
+}
+
+main {
+  display: grid;
+  flex: 1;
+  place-items: start center;
+  padding: 1rem 1.5rem 4rem;
+}
+
+.app-card {
+  width: min(100%, 42rem);
+  min-height: 10rem;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  border: 1px solid #29364a;
+  border-radius: 1rem;
+  background: rgb(22 30 44 / 88%);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 20%);
+  text-align: center;
+}
+
+.app-card p {
+  margin: 0;
+  color: #c4cfdf;
+  line-height: 1.6;
+}
+
+.site-footer {
+  padding: 1rem 1.5rem;
+  color: #8795a9;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+}

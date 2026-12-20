@@ -1,1 +1,38 @@
-Exam project
+# LeadPredictor
+
+LeadPredictor is an interactive lead generation calculator. It will calculate how many customers, leads, and prospects are required to achieve a target revenue.
+
+## Technologies
+
+- HTML5
+- CSS3
+- Vanilla JavaScript using ES modules
+
+The project runs directly in a browser and does not require a frontend framework, compilation, bundling, or a production build.
+
+## Project structure
+
+```text
+.
+|-- css/
+|   `-- style.css
+|-- js/
+|   `-- app.js
+|-- index.html
+|-- .gitignore
+`-- README.md
+```
+
+## Run locally
+
+From the project directory, start a local static server:
+
+```bash
+python -m http.server 8000
+```
+
+Then open <http://localhost:8000> in your browser. Serving the files locally allows the browser to load the JavaScript ES module.
+
+## GitHub repository
+
+<https://github.com/VassilStoyanov/Exam-Programming-Fundamentals-with-AI>
