@@ -330,125 +330,42 @@ a {
   white-space: nowrap;
 }
 
-.forecast-chart {
-  margin-top: 37px;
-}
-
-.chart-scale {
+.chart-container {
   position: relative;
-  height: 12px;
-  margin: 0 56px 9px 144px;
-  color: var(--color-subtle);
-  font-size: 0.65rem;
+  width: 100%;
+  height: 370px;
+  margin-top: 20px;
 }
 
-.chart-scale span {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-}
-
-.chart-scale span:first-child {
-  left: 0;
-  transform: none;
-}
-
-.chart-scale span:nth-child(2) {
-  left: 32%;
-}
-
-.chart-scale span:nth-child(3) {
-  left: 64%;
-}
-
-.chart-scale span:last-child {
-  right: 0;
-  transform: none;
-}
-
-.chart-rows {
-  display: grid;
-  gap: 26px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chart-row {
-  display: grid;
-  grid-template-columns: 130px minmax(0, 1fr) 42px;
-  align-items: center;
-  gap: 14px;
-}
-
-.chart-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: #dbe5f2;
-  font-size: 0.78rem;
-}
-
-.chart-dot {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-}
-
-.chart-dot--prospects {
-  background: var(--color-primary-light);
-  box-shadow: 0 0 10px rgb(96 165 250 / 35%);
-}
-
-.chart-dot--leads {
-  background: var(--color-secondary);
-  box-shadow: 0 0 10px rgb(139 92 246 / 30%);
-}
-
-.chart-dot--customers {
-  background: var(--color-teal);
-  box-shadow: 0 0 10px rgb(45 212 191 / 30%);
-}
-
-.chart-track {
-  position: relative;
+.chart-container canvas {
   display: block;
-  height: 18px;
-  overflow: hidden;
-  border-radius: 999px;
-  background-color: rgb(15 23 42 / 62%);
-  background-image:
-    linear-gradient(to right, transparent calc(32% - 1px), rgb(148 163 184 / 10%) 32%, transparent calc(32% + 1px)),
-    linear-gradient(to right, transparent calc(64% - 1px), rgb(148 163 184 / 10%) 64%, transparent calc(64% + 1px));
+  width: 100% !important;
+  height: 100% !important;
 }
 
-.chart-bar {
-  display: block;
-  width: var(--bar-width, 0%);
-  height: 100%;
-  border-radius: inherit;
-  box-shadow: 0 0 16px rgb(59 130 246 / 18%);
-  transition: width 180ms ease;
+.chart-container[hidden],
+.chart-fallback[hidden] {
+  display: none;
 }
 
-.chart-bar--prospects {
-  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+.chart-fallback,
+.chart-status {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
 }
 
-.chart-bar--leads {
-  background: linear-gradient(90deg, #7c3aed, #a78bfa);
+.chart-fallback:not([hidden]) {
+  padding: 15px;
+  border: 1px solid rgb(248 113 113 / 22%);
+  border-radius: 11px;
+  background: rgb(127 29 29 / 14%);
+  color: #fecaca;
 }
 
-.chart-bar--customers {
-  background: linear-gradient(90deg, #14b8a6, #5eead4);
-}
-
-.chart-row strong {
-  color: #e2e8f0;
-  font-size: 0.78rem;
-  font-weight: 650;
-  text-align: right;
+.chart-status:empty {
+  display: none;
 }
 
 .chart-caption {
@@ -985,27 +902,8 @@ a {
     font-size: 0.61rem;
   }
 
-  .chart-scale {
-    margin-right: 40px;
-    margin-left: 96px;
-  }
-
-  .chart-row {
-    grid-template-columns: 88px minmax(0, 1fr) 32px;
-    gap: 8px;
-  }
-
-  .chart-label {
-    gap: 6px;
-    font-size: 0.68rem;
-  }
-
-  .chart-row strong {
-    font-size: 0.7rem;
-  }
-
-  .chart-rows {
-    gap: 23px;
+  .chart-container {
+    height: 340px;
   }
 
   .slider-grid {
