@@ -3,6 +3,7 @@
 LeadPredictor is an interactive lead generation calculator. It calculates the customers, leads, and prospects required to achieve a revenue target, updating the forecast as campaign inputs change. Its Chart.js monthly chart illustrates cumulative progress uniformly across the selected campaign months; it is not a statistically validated prediction model.
 
 The calculator supports USD, EUR, and BGN display formatting. Currency selection does not convert values or apply exchange rates.
+The interface is available in English and Bulgarian, with numbers, percentages, dates, and currency display formatted for the selected language.
 
 ## Technologies
 
@@ -23,6 +24,7 @@ The project runs directly in a browser and does not require a frontend framework
 |   |-- app.js
 |   |-- calculator.js
 |   |-- chart.js
+|   |-- translations.js
 |   `-- validation.js
 |-- index.html
 |-- .gitignore

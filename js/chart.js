@@ -1,27 +1,10 @@
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December"
-];
+import { getLocale, translate } from "./translations.js";
 
 const DATASET_STYLES = [
-  { label: "Customers", color: "#38BDF8", key: "customers" },
-  { label: "Leads", color: "#818CF8", key: "leads" },
-  { label: "Prospects", color: "#64748B", key: "prospects" }
+  { labelKey: "chartCustomers", color: "#38BDF8", key: "customers" },
+  { labelKey: "chartLeads", color: "#818CF8", key: "leads" },
+  { labelKey: "chartProspects", color: "#64748B", key: "prospects" }
 ];
-
-const countFormatter = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 0
-});
 
 function isLeapYear(year) {
   return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
@@ -83,21 +66,25 @@ function isBefore(left, right) {
   );
 }
 
-export function validateCampaignDates(startDateValue, endDateValue) {
+export function validateCampaignDates(
+  startDateValue,
+  endDateValue,
+  language = "en"
+) {
   const start = parseCalendarDate(startDateValue);
   const end = parseCalendarDate(endDateValue);
   const errors = {};
 
   if (!start) {
-    errors.startDate = "Enter a valid campaign start date.";
+    errors.startDate = translate(language, "campaignStartDateInvalid");
   }
 
   if (!end) {
-    errors.endDate = "Enter a valid campaign end date.";
+    errors.endDate = translate(language, "campaignEndDateInvalid");
   }
 
   if (start && end && isBefore(end, start)) {
-    errors.endDate = "Campaign end date cannot be earlier than the start date.";
+    errors.endDate = translate(language, "campaignEndBeforeStart");
   }
 
   return {
@@ -108,8 +95,13 @@ export function validateCampaignDates(startDateValue, endDateValue) {
   };
 }
 
-export function calculateMonthlyForecast(startDateValue, endDateValue, totals) {
-  const dates = validateCampaignDates(startDateValue, endDateValue);
+export function calculateMonthlyForecast(
+  startDateValue,
+  endDateValue,
+  totals,
+  language = "en"
+) {
+  const dates = validateCampaignDates(startDateValue, endDateValue, language);
 
   if (!dates.isValid) {
     throw new RangeError(
@@ -125,6 +117,11 @@ export function calculateMonthlyForecast(startDateValue, endDateValue, totals) {
 
   const totalMonths = dates.end.monthIndex - dates.start.monthIndex + 1;
   const forecast = [];
+  const monthFormatter = new Intl.DateTimeFormat(getLocale(language), {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC"
+  });
 
   // Spread each final funnel total uniformly across every calendar month touched.
   for (let monthIndex = 1; monthIndex <= totalMonths; monthIndex += 1) {
@@ -132,9 +129,12 @@ export function calculateMonthlyForecast(startDateValue, endDateValue, totals) {
     const absoluteMonth = dates.start.monthIndex + monthIndex - 1;
     const year = Math.floor(absoluteMonth / 12);
     const month = absoluteMonth % 12;
+    const monthDate = new Date(0);
+    monthDate.setUTCFullYear(year, month, 1);
+    monthDate.setUTCHours(0, 0, 0, 0);
 
     forecast.push({
-      label: `${MONTH_NAMES[month]} ${year}`,
+      label: monthFormatter.format(monthDate),
       customers: Math.min(
         totals.customers,
         Math.ceil(totals.customers * cumulativeFraction)
@@ -153,19 +153,27 @@ export function calculateMonthlyForecast(startDateValue, endDateValue, totals) {
   return forecast;
 }
 
-export function createCampaignChart(canvas) {
+export function createCampaignChart(canvas, language = "en") {
   const ChartConstructor = globalThis.Chart;
 
   if (typeof ChartConstructor !== "function") {
     return null;
   }
 
+  const locale = getLocale(language);
+  const countFormatter = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 0
+  });
+  const reduceMotion =
+    typeof globalThis.matchMedia === "function" &&
+    globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   return new ChartConstructor(canvas, {
     type: "bar",
     data: {
       labels: [],
-      datasets: DATASET_STYLES.map(({ label, color }) => ({
-        label,
+      datasets: DATASET_STYLES.map(({ labelKey, color }) => ({
+        label: translate(language, labelKey),
         data: [],
         backgroundColor: color,
         borderColor: color,
@@ -183,7 +191,7 @@ export function createCampaignChart(canvas) {
       maintainAspectRatio: false,
       normalized: true,
       animation: {
-        duration: 450,
+        duration: reduceMotion ? 0 : 450,
         easing: "easeOutQuart"
       },
       interaction: {
@@ -218,7 +226,9 @@ export function createCampaignChart(canvas) {
           displayColors: true,
           callbacks: {
             title(items) {
-              return items.length ? `Month: ${items[0].label}` : "";
+              return items.length
+                ? `${translate(language, "chartTooltipMonth")}: ${items[0].label}`
+                : "";
             },
             label(context) {
               return `${context.dataset.label}: ${countFormatter.format(
@@ -257,14 +267,18 @@ export function createCampaignChart(canvas) {
   });
 }
 
-export function updateCampaignChart(chart, forecast) {
+export function updateCampaignChart(chart, forecast, language = "en") {
   if (!chart) {
     return;
   }
 
+  const countFormatter = new Intl.NumberFormat(getLocale(language), {
+    maximumFractionDigits: 0
+  });
+
   chart.data.labels = forecast.map((month) => month.label);
-  chart.data.datasets = DATASET_STYLES.map(({ label, color, key }) => ({
-    label,
+  chart.data.datasets = DATASET_STYLES.map(({ labelKey, color, key }) => ({
+    label: translate(language, labelKey),
     data: forecast.map((month) => month[key]),
     backgroundColor: color,
     borderColor: color,
@@ -275,5 +289,13 @@ export function updateCampaignChart(chart, forecast) {
     categoryPercentage: 0.76,
     grouped: true
   }));
+  chart.options.plugins.tooltip.callbacks.title = (items) =>
+    items.length
+      ? `${translate(language, "chartTooltipMonth")}: ${items[0].label}`
+      : "";
+  chart.options.plugins.tooltip.callbacks.label = (context) =>
+    `${context.dataset.label}: ${countFormatter.format(context.parsed.x)}`;
+  chart.options.scales.x.ticks.callback = (value) =>
+    countFormatter.format(Number(value));
   chart.update();
 }
