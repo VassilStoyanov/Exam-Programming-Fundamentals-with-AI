@@ -156,6 +156,24 @@ a {
   font-weight: 550;
 }
 
+.currency-preview {
+  color: var(--color-muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.field-error {
+  display: none;
+  margin: 0;
+  color: #fca5a5;
+  font-size: 0.69rem;
+  line-height: 1.45;
+}
+
+.field-error:not(:empty) {
+  display: block;
+}
+
 .form-field input,
 .form-field select {
   width: 100%;
@@ -172,6 +190,10 @@ a {
 .form-field input:hover,
 .form-field select:hover {
   border-color: rgb(148 163 184 / 32%);
+}
+
+.form-field input[aria-invalid="true"] {
+  border-color: #f87171;
 }
 
 .form-field input:focus,
@@ -403,24 +425,22 @@ a {
 
 .chart-bar {
   display: block;
+  width: var(--bar-width, 0%);
   height: 100%;
   border-radius: inherit;
   box-shadow: 0 0 16px rgb(59 130 246 / 18%);
+  transition: width 180ms ease;
 }
 
 .chart-bar--prospects {
-  width: 100%;
   background: linear-gradient(90deg, #3b82f6, #60a5fa);
 }
 
 .chart-bar--leads {
-  width: 20%;
   background: linear-gradient(90deg, #7c3aed, #a78bfa);
 }
 
 .chart-bar--customers {
-  width: 8%;
-  min-width: 14px;
   background: linear-gradient(90deg, #14b8a6, #5eead4);
 }
 
@@ -437,6 +457,17 @@ a {
   border-top: 1px solid var(--color-border);
   color: var(--color-subtle);
   font-size: 0.7rem;
+}
+
+.calculator-error:not([hidden]) {
+  margin: 20px 0 0;
+  padding: 11px 13px;
+  border: 1px solid rgb(248 113 113 / 25%);
+  border-radius: 10px;
+  background: rgb(127 29 29 / 18%);
+  color: #fecaca;
+  font-size: 0.75rem;
+  line-height: 1.5;
 }
 
 .response-panel {
@@ -559,6 +590,10 @@ a {
 .range-input:hover::-moz-range-thumb {
   box-shadow: 0 0 0 6px rgb(59 130 246 / 20%), 0 2px 6px rgb(0 0 0 / 30%);
   transform: scale(1.05);
+}
+
+.range-input[aria-invalid="true"] {
+  box-shadow: 0 0 0 2px rgb(248 113 113 / 35%);
 }
 
 .range-scale {
@@ -702,23 +737,21 @@ a {
 
 .stat-progress-fill {
   display: block;
+  width: var(--progress-value, 0%);
   height: 100%;
   border-radius: inherit;
+  transition: width 180ms ease;
 }
 
 .stat-progress-fill--prospects {
-  width: 100%;
   background: linear-gradient(90deg, #3b82f6, #60a5fa);
 }
 
 .stat-progress-fill--leads {
-  width: 20%;
   background: linear-gradient(90deg, #7c3aed, #a78bfa);
 }
 
 .stat-progress-fill--customers {
-  width: 8%;
-  min-width: 8px;
   background: linear-gradient(90deg, #0d9488, #5eead4);
 }
 
