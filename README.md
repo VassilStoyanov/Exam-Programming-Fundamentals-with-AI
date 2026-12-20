@@ -89,4 +89,4 @@ These settings are also recorded in `netlify.toml`. No build command or backend 
 
 ## Live demo
 
-Not published yet. Add the Netlify URL here after the site has been successfully deployed and verified.
+[Open LeadPredictor on Netlify](https://glowing-cannoli-9583f8.netlify.app/)
