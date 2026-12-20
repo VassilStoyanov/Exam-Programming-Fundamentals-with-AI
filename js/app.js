@@ -1,4 +1,7 @@
-import { calculateFunnel } from "./calculator.js";
+import {
+  calculateFunnel,
+  calculateFunnelPercentages
+} from "./calculator.js";
 import {
   calculateMonthlyForecast,
   createCampaignChart,
@@ -169,12 +172,7 @@ function updateProgressBar(progressElement, percentage) {
 }
 
 function updateStatistics(funnel) {
-  const percentages = {
-    prospects: 100,
-    leads: funnel.prospects > 0 ? (funnel.leads / funnel.prospects) * 100 : 0,
-    customers:
-      funnel.prospects > 0 ? (funnel.customers / funnel.prospects) * 100 : 0
-  };
+  const percentages = calculateFunnelPercentages(funnel);
 
   Object.entries(funnel).forEach(([name, count]) => {
     const elements = statisticElements[name];
